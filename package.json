@@ -1,6 +1,6 @@
 {
   "name": "dsh-peek",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Workspace reader for DeepSeek Harness: browses the workspaces registered in dsh and renders EPUB/TXT/MD/HTML/PDF with a one-key boss screen.",
   "type": "module",
@@ -38,7 +38,7 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "engines": {
-    "dsh": ">=0.2.0-rc.1 <0.3.0-0 || >=0.2.1-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0 || >=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0"
   },
   "license": "MIT",
   "repository": {
