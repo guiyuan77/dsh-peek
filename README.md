@@ -7,15 +7,14 @@ DeepSeek Harness 的**右侧栏阅读器**：在 dsh 的 Web GUI 里注册一个
 ## 安装
 
 ```powershell
-dsh plugin --profile web add @guiyuan77/dsh-peek        # npm
-dsh plugin --profile web add github:guiyuan77/dsh-peek  # GitHub
+dsh plugin --profile web add github:guiyuan77/dsh-peek
 ```
 
 需要 dsh `0.2.x`。装完**重启 `dsh web`** 才生效——`plugin add` 会改写 profile 的 `package.json` 与 `node_modules`；跑着的会话 UI 会断开，会话记录不丢。
 
 插件自带 `cordis.patch.yml`（`dsh.bundle.patch`），安装时由 bundle 层自动插入条目，**不需要手工编辑 profile**。
 
-> 两种装法等价：npm 装预构建包（免 `allowBuilds` 构建授权），GitHub 装源码（本插件没有构建步骤，行为一样）。
+> 暂未发布到 npm，请用上面的 GitHub 形式安装；插件没有构建步骤，源码安装即可用。
 
 ## 打开方式
 
