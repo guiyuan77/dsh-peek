@@ -179,11 +179,49 @@ export function apply(ctx, config = {}) {
       if (stat.size > maxFileBytes) throw withStatus(413, `文件超过 ${maxFileBytes} 字节上限`)
 
       const contentType = CONTENT_TYPES.get(path.extname(target).toLowerCase()) ?? 'application/octet-stream'
-      res.writeHead(200, {
-        'Content-Type': contentType,
-        'Content-Length': stat.size,
-        'Cache-Control': 'no-store',
-      })
+
+      // 支持 Range：PDF 的 <embed> 靠 206 分片边下边看，否则必须先整份下完才能显示、也不能跳页。
+      const rangeHeader = String(req.headers.range ?? '').trim()
+      const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader)
+      const base = { 'Content-Type': contentType, 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' }
+
+      if (rangeHeader && !match) {
+        res.writeHead(416, { ...base, 'Content-Range': `bytes */${stat.size}` })
+        res.end()
+        return undefined
+      }
+
+      if (match) {
+        const hasStart = match[1] !== ''
+        const hasEnd = match[2] !== ''
+        let start = hasStart ? Number(match[1]) : 0
+        let end = hasEnd ? Number(match[2]) : stat.size - 1
+        if (!hasStart && hasEnd) {
+          // 只有后缀长度：bytes=-N 表示最后 N 字节
+          start = Math.max(0, stat.size - Number(match[2]))
+          end = stat.size - 1
+        }
+        if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start >= stat.size) {
+          res.writeHead(416, { ...base, 'Content-Range': `bytes */${stat.size}` })
+          res.end()
+          return undefined
+        }
+        end = Math.min(end, stat.size - 1)
+        res.writeHead(206, {
+          ...base,
+          'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+          'Content-Length': end - start + 1,
+        })
+        await new Promise((resolve, reject) => {
+          const stream = createReadStream(target, { start, end })
+          stream.on('error', reject)
+          stream.on('end', resolve)
+          stream.pipe(res)
+        })
+        return undefined
+      }
+
+      res.writeHead(200, { ...base, 'Content-Length': stat.size })
       await new Promise((resolve, reject) => {
         const stream = createReadStream(target)
         stream.on('error', reject)
