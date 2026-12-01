@@ -1,4 +1,4 @@
 - insert:
     - id: dsh-peek
-      name: dsh-peek
+      name: "@guiyuan77/dsh-peek"
       config: {}
