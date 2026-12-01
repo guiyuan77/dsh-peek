@@ -1,4 +1,9 @@
+# 若宿主侧的插件管理器（如桌面端）已按包名挂载同一插件，本行自动让位，
+# 避免 /reader 被注册两次（webserver: duplicate exact route）。
+# 判据与 dsh-better-sidebar 的做法一致：存在另一个 enabled、id 不同、
+# name 相同的条目时，本行 disabled。
 - insert:
     - id: dsh-peek
       name: "@guiyuan77/dsh-peek"
       config: {}
+      disabled: !!js "[...ctx.loader.entries()].some((e) => e.options.name === '@guiyuan77/dsh-peek' && e.options.id !== 'dsh-peek' && !e.disabled)"
