@@ -10,7 +10,7 @@ DeepSeek Harness 的**右侧栏阅读器**：在 dsh 的 Web GUI 里注册一个
 dsh plugin --profile web add github:guiyuan77/dsh-peek
 ```
 
-需要 dsh `0.2.x`。装完**重启 `dsh web`** 才生效——`plugin add` 会改写 profile 的 `package.json` 与 `node_modules`；跑着的会话 UI 会断开，会话记录不丢。
+需要 dsh `0.2.x`。`plugin add` 会改写 profile 的 `package.json` 与 `node_modules`，装完重启一次最稳（桌面版会监听 profile 变动，多数情况自动重组；重启期间会话 UI 会断开，记录不丢）。
 
 插件自带 `cordis.patch.yml`（`dsh.bundle.patch`），安装时由 bundle 层自动插入条目，**不需要手工编辑 profile**。
 
